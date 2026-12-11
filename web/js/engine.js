@@ -85,12 +85,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return style.getPropertyValue(map[branch] || '--accent-root').trim();
   }
 
-  // Full-bleed 16:9 Compact Overview zoom (1640x710 native -> MASSIVE readable poster!)
+  // Full-bleed 16:9 Compact Overview zoom (1690x730 native -> MASSIVE readable poster!)
   function getOverviewZoom() {
     const availW = window.innerWidth - 20;
     const availH = window.innerHeight - 54;
-    const compactW = 1650;
-    const compactH = 730;
+    const compactW = 1700;
+    const compactH = 735;
     return Math.max(0.36, Math.min(availW / compactW, availH / compactH, 1.45));
   }
 
@@ -184,24 +184,79 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function getEdgeBezier(parentPos, childPos) {
-    const dx = childPos.x - parentPos.x;
-    const dy = childPos.y - parentPos.y;
-    // If nodes are stacked nearly vertically (compact overview leaf under branch), bow subtly outward
-    if (Math.abs(dx) < 80) {
-      const bow = parentPos.x < 0 ? -90 : 90;
+  // Build sibling index map for nested concentric leaf arrows in Overview
+  const childIndexMap = new Map();
+  const siblingCounts = new Map();
+  NODES.forEach((n) => {
+    if (!n.parentId) return;
+    const idx = siblingCounts.get(n.parentId) || 0;
+    childIndexMap.set(n.id, idx);
+    siblingCounts.set(n.parentId, idx + 1);
+  });
+
+  function getCompactEdgeBezier(parent, child) {
+    const pPos = getNodePos(parent, 0);
+    const cPos = getNodePos(child, 0);
+
+    // 1. Branch -> Leaf: nested graceful curved arrows on the inner side facing center
+    if (parent.level === 'branch' && child.level === 'leaf') {
+      const isLeft = pPos.x < 0;
+      const dir = isLeft ? 1 : -1; // bow inward toward center
+      const halfW = 260;           // half of 520px overview branch/leaf width
+      const startX = pPos.x + dir * (halfW + 2);
+      const endX = cPos.x + dir * (halfW + 10); // slight gap so arrowhead sits crisply outside border
+      const idx = childIndexMap.get(child.id) || 0;
+      const total = siblingCounts.get(parent.id) || 3;
+      const stepBow = total >= 4 ? 36 : 42;
+      const bow = 42 + idx * stepBow;
+      const dy = cPos.y - pPos.y;
+
       return {
-        p0: { x: parentPos.x, y: parentPos.y },
-        p1: { x: parentPos.x + bow, y: parentPos.y + dy * 0.35 },
-        p2: { x: childPos.x + bow, y: childPos.y - dy * 0.35 },
-        p3: { x: childPos.x, y: childPos.y }
+        p0: { x: startX, y: pPos.y + 4 },
+        p1: { x: startX + dir * bow, y: pPos.y + dy * 0.12 },
+        p2: { x: endX + dir * bow, y: cPos.y - dy * 0.08 },
+        p3: { x: endX, y: cPos.y }
       };
     }
+
+    // 2. Root -> Branch: elegant sweeping arrows from Root corners to each Main Branch
+    const isLeft = cPos.x < 0;
+    const isTop = cPos.y < pPos.y;
+    const dir = isLeft ? -1 : 1;
+    const startX = pPos.x + dir * 135;
+    const startY = pPos.y + (isTop ? -96 : 96);
+    const endX = cPos.x - dir * 270;
+    const endY = cPos.y - (isTop ? -6 : 6);
+
     return {
-      p0: { x: parentPos.x, y: parentPos.y },
-      p1: { x: parentPos.x + dx * 0.45, y: parentPos.y + dy * 0.08 },
-      p2: { x: childPos.x - dx * 0.45, y: childPos.y - dy * 0.08 },
-      p3: { x: childPos.x, y: childPos.y }
+      p0: { x: startX, y: startY },
+      p1: { x: startX + dir * 35, y: lerp(startY, endY, 0.72) },
+      p2: { x: lerp(startX, endX, 0.55), y: endY },
+      p3: { x: endX, y: endY }
+    };
+  }
+
+  function getSpaciousEdgeBezier(parent, child) {
+    const pPos = getNodePos(parent, 1);
+    const cPos = getNodePos(child, 1);
+    const dx = cPos.x - pPos.x;
+    const dy = cPos.y - pPos.y;
+    return {
+      p0: { x: pPos.x, y: pPos.y },
+      p1: { x: pPos.x + dx * 0.45, y: pPos.y + dy * 0.08 },
+      p2: { x: cPos.x - dx * 0.45, y: cPos.y - dy * 0.08 },
+      p3: { x: cPos.x, y: cPos.y }
+    };
+  }
+
+  function getEdgeBezier(parent, child, spread = layoutSpread) {
+    const b0 = getCompactEdgeBezier(parent, child);
+    const b1 = getSpaciousEdgeBezier(parent, child);
+    return {
+      p0: { x: lerp(b0.p0.x, b1.p0.x, spread), y: lerp(b0.p0.y, b1.p0.y, spread) },
+      p1: { x: lerp(b0.p1.x, b1.p1.x, spread), y: lerp(b0.p1.y, b1.p1.y, spread) },
+      p2: { x: lerp(b0.p2.x, b1.p2.x, spread), y: lerp(b0.p2.y, b1.p2.y, spread) },
+      p3: { x: lerp(b0.p3.x, b1.p3.x, spread), y: lerp(b0.p3.y, b1.p3.y, spread) }
     };
   }
 
@@ -215,8 +270,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  function buildBezierPathSvg(parentPos, childPos) {
-    const b = getEdgeBezier(parentPos, childPos);
+  function buildBezierPathSvg(parent, child, spread = layoutSpread) {
+    const b = getEdgeBezier(parent, child, spread);
     const ox = SVG_OFFSET_X;
     const oy = SVG_OFFSET_Y;
     return `M ${b.p0.x + ox} ${b.p0.y + oy} C ${b.p1.x + ox} ${b.p1.y + oy}, ${b.p2.x + ox} ${b.p2.y + oy}, ${b.p3.x + ox} ${b.p3.y + oy}`;
@@ -227,12 +282,32 @@ document.addEventListener('DOMContentLoaded', () => {
     edgeEls.clear();
     const ns = 'http://www.w3.org/2000/svg';
 
+    // Arrowhead markers colored per branch
+    const defs = document.createElementNS(ns, 'defs');
+    ['b1', 'b2', 'b3', 'b4'].forEach((br) => {
+      const marker = document.createElementNS(ns, 'marker');
+      marker.setAttribute('id', `arrow-${br}`);
+      marker.setAttribute('viewBox', '0 0 12 12');
+      marker.setAttribute('refX', '9.5');
+      marker.setAttribute('refY', '6');
+      marker.setAttribute('markerWidth', '7.5');
+      marker.setAttribute('markerHeight', '7.5');
+      marker.setAttribute('orient', 'auto-start-reverse');
+      const tip = document.createElementNS(ns, 'path');
+      tip.setAttribute('d', 'M 1.5 1.8 L 10.5 6 L 1.5 10.2 L 3.4 6 Z');
+      tip.setAttribute('fill', getBranchColor(br));
+      tip.dataset.branchMarker = br;
+      marker.appendChild(tip);
+      defs.appendChild(marker);
+    });
+    edgesLayer.appendChild(defs);
+
     NODES.forEach((n) => {
       if (!n.parentId) return;
       const parent = nodeMap.get(n.parentId);
       if (!parent) return;
 
-      const d = buildBezierPathSvg(getNodePos(parent, layoutSpread), getNodePos(n, layoutSpread));
+      const d = buildBezierPathSvg(parent, n, layoutSpread);
       const color = getBranchColor(n.branch);
 
       const g = document.createElementNS(ns, 'g');
@@ -243,6 +318,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const basePath = document.createElementNS(ns, 'path');
       basePath.setAttribute('class', 'edge-path-base');
       basePath.setAttribute('d', d);
+      basePath.style.stroke = color;
+      basePath.setAttribute('marker-end', `url(#arrow-${n.branch})`);
 
       const glowPath = document.createElementNS(ns, 'path');
       glowPath.setAttribute('class', 'edge-path-glow');
@@ -289,7 +366,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const parent = nodeMap.get(n.parentId);
       const edge = edgeEls.get(n.id);
       if (!parent || !edge) return;
-      const d = buildBezierPathSvg(getNodePos(parent, spread), getNodePos(n, spread));
+      const d = buildBezierPathSvg(parent, n, spread);
       edge.basePath.setAttribute('d', d);
       edge.glowPath.setAttribute('d', d);
       edge.animMotion.setAttribute('path', d);
@@ -303,11 +380,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function refreshEdgeColors() {
+    edgesLayer.querySelectorAll('[data-branch-marker]').forEach((tip) => {
+      tip.setAttribute('fill', getBranchColor(tip.dataset.branchMarker));
+    });
     NODES.forEach((n) => {
       if (!n.parentId) return;
       const edge = edgeEls.get(n.id);
       if (!edge) return;
       const color = getBranchColor(n.branch);
+      edge.basePath.style.stroke = color;
       edge.glowPath.style.stroke = color;
       edge.glowPath.style.color = color;
       edge.dot.setAttribute('fill', color);
@@ -352,7 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const isForward = v.parentId === u.id;
       const parent = isForward ? u : v;
       const child = isForward ? v : u;
-      const bez = getEdgeBezier(getNodePos(parent, spread), getNodePos(child, spread));
+      const bez = getEdgeBezier(parent, child, spread);
       traversedEdges.push(child.id);
 
       const STEPS_PER_SEG = 32;
