@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhóm 12 · Sơ đồ tư duy Triết học Mác - Lênin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle 3D / Parallax Philosophical Background -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Corner Utility Buttons (auto-subtle to maximize slide area) -->
+  <div class="corner-tools" role="toolbar" aria-label="Công cụ trình chiếu">
+    <button id="btn-detail" class="mini-icon-btn" title="Chi tiết &amp; Dẫn chứng (Phím N)" aria-label="Chi tiết và dẫn chứng">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/></svg>
+    </button>
+    <button id="btn-theme" class="mini-icon-btn" title="Đổi nền Tối / Giấy sáng (Phím T)" aria-label="Đổi nền Sáng Tối">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+    <button id="btn-fullscreen" class="mini-icon-btn" title="Toàn màn hình (Phím F)" aria-label="Toàn màn hình">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+  </div>
+
+  <!-- Main Interactive Spatial Mind-Map Viewport (Full-Screen!) -->
+  <main id="viewport" class="viewport" tabindex="0" aria-label="Không gian sơ đồ tư duy thuyết trình">
+    <div id="world" class="world">
+      <svg id="edges-layer" class="edges-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="nodes-layer" class="nodes-layer"></div>
+    </div>
+  </main>
+
+  <!-- Slide 0: Cover / Intro Overlay -->
+  <section id="slide-intro" class="bookend-overlay is-visible" aria-label="Trang mở đầu thuyết trình">
+    <div class="bookend-card bookend-card--intro">
+      <div class="intro-content">
+        <div class="intro-meta-row">
+          <span class="intro-group-pill">NHÓM 12</span>
+          <span class="intro-course">Học phần Triết học Mác - Lênin · Chương 3</span>
+        </div>
+        <h1 class="intro-title">
+          “Việt Nam bỏ qua chủ nghĩa tư bản, quá độ đi lên chủ nghĩa xã hội là sự lựa chọn đúng đắn, phù hợp với quy luật khách quan, thực tiễn Việt Nam và xu thế của thời đại.”
+        </h1>
+        <p class="intro-desc">
+          Phân tích và chứng minh từ <strong>Học thuyết Hình thái kinh tế - xã hội</strong> và thực tiễn <strong>40 năm Đổi mới ở Việt Nam (1986–2026)</strong>.
+        </p>
+        <div class="intro-outline">
+          <div class="outline-chip"><span class="oc-num" style="--c:var(--accent-b1)">I</span><span>Cơ sở lý luận HTKT-XH</span></div>
+          <div class="outline-chip"><span class="oc-num" style="--c:var(--accent-b2)">II</span><span>Tính tất yếu ở Việt Nam</span></div>
+          <div class="outline-chip"><span class="oc-num" style="--c:var(--accent-b3)">III</span><span>Đổi mới: Kinh tế &amp; Chính trị</span></div>
+          <div class="outline-chip"><span class="oc-num" style="--c:var(--accent-b4)">IV</span><span>Văn hóa, Xã hội &amp; Đối ngoại</span></div>
+        </div>
+        <div class="intro-actions">
+          <button id="btn-start-pres" type="button" class="bookend-btn bookend-btn--primary">
+            <span>Bắt đầu thuyết trình</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+          <span class="intro-hint">Nhấn <kbd>→</kbd> hoặc <kbd>Space</kbd> để tiếp tục · <kbd>F</kbd> toàn màn hình</span>
+        </div>
+      </div>
+      <div class="intro-visual">
+        <img src="assets/illus-vietnam-path.jpg" alt="Minh họa con đường đi lên CNXH ở Việt Nam" />
+        <div class="intro-visual-cap">Sơ đồ tư duy logic · Giáo trình Triết học Mác - Lênin (2021)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide End: Thank You & Q&A Overlay -->
+  <section id="slide-outro" class="bookend-overlay" aria-label="Trang kết thúc và cảm ơn" aria-hidden="true">
+    <div class="bookend-card bookend-card--outro">
+      <span class="intro-group-pill">NHÓM 12 · TRIẾT HỌC MÁC - LÊNIN</span>
+      <h2 class="outro-title">Cảm ơn cô và các bạn đã lắng nghe</h2>
+      <p class="outro-summary">
+        Thực tiễn 40 năm Đổi mới khẳng định: quá độ lên chủ nghĩa xã hội, bỏ qua chế độ tư bản chủ nghĩa là sự lựa chọn có căn cứ khoa học, sát thực tiễn và phù hợp với xu thế phát triển của thời đại.
+      </p>
+      <div class="outro-pillars">
+        <div class="outro-pill"><strong>Quy luật khách quan</strong><span>Đồng bộ LLSX – QHSX – KTTT</span></div>
+        <div class="outro-pill"><strong>Thực tiễn Việt Nam</strong><span>Ổn định chính trị – Phát triển bền vững</span></div>
+        <div class="outro-pill"><strong>Xu thế thời đại</strong><span>Hội nhập sâu rộng – Giữ vững tự chủ</span></div>
+      </div>
+      <p class="outro-qa">Mời cô và các bạn đặt câu hỏi trao đổi cùng Nhóm 12.</p>
+      <div class="outro-actions">
+        <button id="btn-back-map" type="button" class="bookend-btn">← Xem lại sơ đồ tư duy</button>
+        <button id="btn-restart-pres" type="button" class="bookend-btn bookend-btn--primary">Về trang mở đầu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Free-explore return chip -->
+  <div id="free-explore-pill" class="free-explore-pill hidden">
+    <button id="btn-resume-tour" type="button">Quay lại trình chiếu</button>
+  </div>
+
+  <!-- Academic Detail & Citations Drawer -->
+  <aside id="detail-drawer" class="detail-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <span id="drawer-tag" class="drawer-tag">Cơ sở lý luận</span>
+        <h2 id="drawer-title" class="drawer-title">Chi tiết nội dung</h2>
+      </div>
+      <button id="btn-close-drawer" class="mini-icon-btn" aria-label="Đóng bảng chi tiết">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- Ultra-Compact Floating Navigation Pill -->
+  <nav class="mini-dock" aria-label="Điều hướng thuyết trình">
+    <button id="btn-prev" class="mini-dock-btn" title="Bước trước (←)" aria-label="Bước trước">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <button id="btn-overview" class="mini-dock-text" title="Toàn cảnh sơ đồ (Phím O)">Toàn cảnh</button>
+    <span id="step-counter" class="mini-dock-counter">01 / 23</span>
+    <button id="btn-next" class="mini-dock-btn mini-dock-btn--primary" title="Bước tiếp theo (→ / Space)" aria-label="Bước tiếp theo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </nav>
+
+  <!-- Edge-to-edge 2px Progress Hairline -->
+  <div class="edge-progress" aria-hidden="true">
+    <div id="progress-fill" class="edge-progress-fill"></div>
+  </div>
+
+  <!-- Three.js CDN (with automatic Canvas 2D fallback if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/bg-three.js" defer></script>
+  <script src="js/engine.js" defer></script>
+</body>
+</html>
