@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <radialGradient id="g-bg" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#1c2738"/>
+      <stop offset="100%" stop-color="#0d111a"/>
+    </radialGradient>
+    <radialGradient id="g-sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6dc92" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#e8be5e" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#e8be5e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-arch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2d17c"/>
+      <stop offset="100%" stop-color="#48baa9"/>
+    </linearGradient>
+    <linearGradient id="g-jade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#48baa9" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#17383a" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#g-bg)"/>
+  <!-- Subtle armillary background rings -->
+  <circle cx="300" cy="340" r="245" fill="none" stroke="#e8be5e" stroke-opacity="0.14" stroke-width="1.2"/>
+  <circle cx="300" cy="340" r="195" fill="none" stroke="#48baa9" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="6 8"/>
+  <!-- Rising Sun behind Doi Moi Archway -->
+  <circle cx="300" cy="355" r="165" fill="url(#g-sun)"/>
+  <circle cx="300" cy="355" r="64" fill="#f3d482" opacity="0.9"/>
+  <!-- Sun rays -->
+  <g stroke="#e8be5e" stroke-opacity="0.35" stroke-width="1.4">
+    <line x1="300" y1="150" x2="300" y2="250"/>
+    <line x1="210" y1="185" x2="255" y2="270"/>
+    <line x1="390" y1="185" x2="345" y2="270"/>
+    <line x1="150" y1="260" x2="225" y2="305"/>
+    <line x1="450" y1="260" x2="375" y2="305"/>
+  </g>
+  <!-- Dark heavy stagnant stone blocks parted open on left & right -->
+  <g fill="#151b28" stroke="#364259" stroke-width="1.5">
+    <rect x="42" y="450" width="125" height="90" rx="4"/>
+    <rect x="30" y="555" width="145" height="105" rx="4"/>
+    <rect x="433" y="450" width="125" height="90" rx="4"/>
+    <rect x="425" y="555" width="145" height="105" rx="4"/>
+  </g>
+  <!-- Tall Golden Doi Moi Archway -->
+  <path d="M 165 680 L 165 340 A 135 135 0 0 1 435 340 L 435 680" fill="none" stroke="url(#g-arch)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M 188 680 L 188 345 A 112 112 0 0 1 412 345 L 412 680" fill="none" stroke="#f7f3ea" stroke-opacity="0.55" stroke-width="2"/>
+  <!-- Terraced fertile horizon & open road leading forward through the arch -->
+  <path d="M 188 525 Q 300 475 412 525 L 412 680 L 188 680 Z" fill="url(#g-jade)"/>
+  <path d="M 188 575 Q 300 530 412 575" fill="none" stroke="#e8be5e" stroke-opacity="0.55" stroke-width="1.8"/>
+  <path d="M 188 625 Q 300 585 412 625" fill="none" stroke="#f7f3ea" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Forward perspective path -->
+  <path d="M 278 440 L 222 720 L 378 720 L 322 440 Z" fill="#e8be5e" fill-opacity="0.22"/>
+  <line x1="300" y1="430" x2="300" y2="720" stroke="#f7f3ea" stroke-opacity="0.65" stroke-width="1.8" stroke-dasharray="10 10"/>
+  <!-- Subtle golden stars -->
+  <g fill="#f3d482" opacity="0.8">
+    <circle cx="120" cy="140" r="2.5"/><circle cx="485" cy="165" r="3"/><circle cx="465" cy="110" r="2"/>
+    <circle cx="145" cy="210" r="2"/><circle cx="300" cy="95" r="3"/>
+  </g>
+</svg>

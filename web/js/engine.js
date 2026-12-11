@@ -85,13 +85,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return style.getPropertyValue(map[branch] || '--accent-root').trim();
   }
 
-  // Full-bleed 16:9 Compact Overview zoom (1690x730 native -> MASSIVE readable poster!)
+  // Full-bleed 16:9 Classic Radial Overview zoom
   function getOverviewZoom() {
     const availW = window.innerWidth - 20;
     const availH = window.innerHeight - 54;
-    const compactW = 1700;
-    const compactH = 735;
-    return Math.max(0.36, Math.min(availW / compactW, availH / compactH, 1.45));
+    const compactW = 1915;
+    const compactH = 825;
+    return Math.max(0.32, Math.min(availW / compactW, availH / compactH, 1.45));
   }
 
   // Near-fullscreen 16:9 widescreen focus zoom (fills ~82-97% of projector viewport with zero clipping!)
@@ -198,40 +198,56 @@ document.addEventListener('DOMContentLoaded', () => {
     const pPos = getNodePos(parent, 0);
     const cPos = getNodePos(child, 0);
 
-    // 1. Branch -> Leaf: nested graceful curved arrows on the inner side facing center
+    // 1. Branch -> Outward Fanning Leaves (classic Tony Buzan mind-map curves!)
     if (parent.level === 'branch' && child.level === 'leaf') {
       const isLeft = pPos.x < 0;
-      const dir = isLeft ? 1 : -1; // bow inward toward center
-      const halfW = 260;           // half of 520px overview branch/leaf width
-      const startX = pPos.x + dir * (halfW + 2);
-      const endX = cPos.x + dir * (halfW + 10); // slight gap so arrowhead sits crisply outside border
-      const idx = childIndexMap.get(child.id) || 0;
-      const total = siblingCounts.get(parent.id) || 3;
-      const stepBow = total >= 4 ? 36 : 42;
-      const bow = 42 + idx * stepBow;
+      const dir = isLeft ? -1 : 1; // radiate outward away from center
+      const branchHalfW = 175;     // half of 350px branch pill
+      const leafHalfW = 178;       // half of 355px leaf card
       const dy = cPos.y - pPos.y;
 
+      // Top leaf (above branch) or Bottom leaf (below branch)
+      if (Math.abs(dy) > 95) {
+        const vDir = dy < 0 ? -1 : 1;
+        const startX = pPos.x + dir * 75;
+        const startY = pPos.y + vDir * 44;
+        const endX = cPos.x - dir * (leafHalfW + 8);
+        const endY = cPos.y;
+        return {
+          p0: { x: startX, y: startY },
+          p1: { x: startX + dir * 24, y: lerp(startY, endY, 0.72) },
+          p2: { x: lerp(startX, endX, 0.55), y: endY },
+          p3: { x: endX, y: endY }
+        };
+      }
+
+      // Middle leaf(s) extending horizontally/gently from outer side of branch pill
+      const startX = pPos.x + dir * (branchHalfW + 2);
+      const startY = pPos.y + dy * 0.25;
+      const endX = cPos.x - dir * (leafHalfW + 8);
+      const endY = cPos.y;
       return {
-        p0: { x: startX, y: pPos.y + 4 },
-        p1: { x: startX + dir * bow, y: pPos.y + dy * 0.12 },
-        p2: { x: endX + dir * bow, y: cPos.y - dy * 0.08 },
-        p3: { x: endX, y: cPos.y }
+        p0: { x: startX, y: startY },
+        p1: { x: lerp(startX, endX, 0.45), y: startY },
+        p2: { x: lerp(startX, endX, 0.55), y: endY },
+        p3: { x: endX, y: endY }
       };
     }
 
-    // 2. Root -> Branch: elegant sweeping arrows from Root corners to each Main Branch
+    // 2. Root -> 4 Main Branches (short, crisp diagonal mind-map branches close to center)
     const isLeft = cPos.x < 0;
     const isTop = cPos.y < pPos.y;
     const dir = isLeft ? -1 : 1;
-    const startX = pPos.x + dir * 135;
-    const startY = pPos.y + (isTop ? -96 : 96);
-    const endX = cPos.x - dir * 270;
-    const endY = cPos.y - (isTop ? -6 : 6);
+    const vDir = isTop ? -1 : 1;
+    const startX = pPos.x + dir * 115;
+    const startY = pPos.y + vDir * 68;
+    const endX = cPos.x - dir * 183;
+    const endY = cPos.y - vDir * 12;
 
     return {
       p0: { x: startX, y: startY },
-      p1: { x: startX + dir * 35, y: lerp(startY, endY, 0.72) },
-      p2: { x: lerp(startX, endX, 0.55), y: endY },
+      p1: { x: lerp(startX, endX, 0.45), y: lerp(startY, endY, 0.28) },
+      p2: { x: lerp(startX, endX, 0.65), y: endY },
       p3: { x: endX, y: endY }
     };
   }
@@ -452,13 +468,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (rawPts.length < 2) return null;
 
+    // Anchor exact node centers at start & end so camera ALWAYS lands dead-center on target node
+    // (e.g. returning to Root lands at exact (0, 0), never offset at the edge connector!)
+    const startCenter = getNodePos(nodeMap.get(treePath[0]), spread);
+    const endCenter = getNodePos(nodeMap.get(treePath[treePath.length - 1]), spread);
+    rawPts.unshift({ x: startCenter.x, y: startCenter.y, nearNodeId: treePath[0] });
+    rawPts.push({ x: endCenter.x, y: endCenter.y, nearNodeId: treePath[treePath.length - 1] });
+
     const smoothPts = rawPts.map((p) => ({ ...p }));
     for (let pass = 0; pass < 3; pass++) {
-      for (let i = 2; i < smoothPts.length - 2; i++) {
+      for (let i = 1; i < smoothPts.length - 1; i++) {
         smoothPts[i].x = smoothPts[i - 1].x * 0.25 + smoothPts[i].x * 0.5 + smoothPts[i + 1].x * 0.25;
         smoothPts[i].y = smoothPts[i - 1].y * 0.25 + smoothPts[i].y * 0.5 + smoothPts[i + 1].y * 0.25;
       }
     }
+    // Guarantee exact start & end coordinates after smoothing
+    smoothPts[0].x = startCenter.x;
+    smoothPts[0].y = startCenter.y;
+    smoothPts[smoothPts.length - 1].x = endCenter.x;
+    smoothPts[smoothPts.length - 1].y = endCenter.y;
 
     let totalLen = 0;
     smoothPts[0].s = 0;
@@ -747,14 +775,14 @@ document.addEventListener('DOMContentLoaded', () => {
       activeNodeId = null;
       lastAnchorNodeId = null;
       updateVisualFocus('overview', null);
-      animateCameraDirect(0, -35, getOverviewZoom(), 0, 900);
+      animateCameraDirect(0, 0, getOverviewZoom(), 0, 900);
       setBookendMode('intro');
     } else if (step.type === 'outro') {
       collapseAllNodes();
       activeNodeId = null;
       lastAnchorNodeId = null;
       updateVisualFocus('finale', null);
-      animateCameraDirect(0, -35, getOverviewZoom(), 0, 900);
+      animateCameraDirect(0, 0, getOverviewZoom(), 0, 900);
       setBookendMode('outro');
     } else if (step.type === 'overview' || step.type === 'finale') {
       setBookendMode(null);
@@ -762,7 +790,7 @@ document.addEventListener('DOMContentLoaded', () => {
       activeNodeId = null;
       lastAnchorNodeId = null;
       updateVisualFocus(step.type, null);
-      animateCameraDirect(0, -35, getOverviewZoom(), 0, 1250);
+      animateCameraDirect(0, 0, getOverviewZoom(), 0, 1250);
     } else if (step.type === 'return') {
       setBookendMode(null);
       collapseAllNodes();
@@ -987,7 +1015,7 @@ document.addEventListener('DOMContentLoaded', () => {
   collapseAllNodes();
   applyLayoutSpread(0);
   cam.x = 0;
-  cam.y = -35;
+  cam.y = 0;
   cam.zoom = getOverviewZoom();
   applyCamera();
   updateHUD(0);

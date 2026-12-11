@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <radialGradient id="bg3" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#1c223b"/>
+      <stop offset="100%" stop-color="#0c0f18"/>
+    </radialGradient>
+    <radialGradient id="halo3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e8be5e" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#8298ee" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#8298ee" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg3)"/>
+  <circle cx="300" cy="350" r="230" fill="url(#halo3)"/>
+  <!-- Dong Son Bronze Drum Geometric Rings -->
+  <g fill="none" stroke="#e8be5e">
+    <circle cx="300" cy="350" r="205" stroke-opacity="0.32" stroke-width="1.6"/>
+    <circle cx="300" cy="350" r="172" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="12 8"/>
+    <circle cx="300" cy="350" r="132" stroke-opacity="0.45" stroke-width="1.5"/>
+  </g>
+  <!-- Stylized Golden Lotus Blossom -->
+  <g transform="translate(300, 405)">
+    <path d="M 0 -140 C 38 -85, 42 -25, 0 25 C -42 -25, -38 -85, 0 -140 Z" fill="#e8be5e" fill-opacity="0.82" stroke="#f7f3ea" stroke-width="1.6"/>
+    <path d="M -18 -10 C -85 -45, -125 -95, -95 -120 C -55 -105, -22 -55, -18 -10 Z" fill="#8298ee" fill-opacity="0.45" stroke="#e8be5e" stroke-width="1.6"/>
+    <path d="M 18 -10 C 85 -45, 125 -95, 95 -120 C 55 -105, 22 -55, 18 -10 Z" fill="#8298ee" fill-opacity="0.45" stroke="#e8be5e" stroke-width="1.6"/>
+    <path d="M -25 18 C -105 12, -165 -22, -155 -58 C -105 -58, -50 -20, -25 18 Z" fill="#e8be5e" fill-opacity="0.28" stroke="#f7f3ea" stroke-opacity="0.65" stroke-width="1.4"/>
+    <path d="M 25 18 C 105 12, 165 -22, 155 -58 C 105 -58, 50 -20, 25 18 Z" fill="#e8be5e" fill-opacity="0.28" stroke="#f7f3ea" stroke-opacity="0.65" stroke-width="1.4"/>
+  </g>
+  <!-- Stylized Soaring Golden Lac Bird Silhouette Above -->
+  <path d="M 165 215 Q 245 170 300 205 Q 355 170 435 215 Q 355 202 300 228 Q 245 202 165 215 Z" fill="#f5d57e" stroke="#f7f3ea" stroke-width="1.4"/>
+  <!-- Open Illuminated Book at Base -->
+  <g transform="translate(300, 610)" fill="none" stroke="#f7f3ea" stroke-width="2">
+    <path d="M 0 28 C -55 4, -125 6, -175 28 L -175 -56 C -125 -78, -55 -76, 0 -50 Z" fill="#1b233c" stroke="#e8be5e" stroke-width="2.2"/>
+    <path d="M 0 28 C 55 4, 125 6, 175 28 L 175 -56 C 125 -78, 55 -76, 0 -50 Z" fill="#1b233c" stroke="#e8be5e" stroke-width="2.2"/>
+    <line x1="-140" y1="-35" x2="-35" y2="-28" stroke="#8298ee" stroke-opacity="0.6" stroke-width="2"/>
+    <line x1="-140" y1="-12" x2="-35" y2="-5" stroke="#8298ee" stroke-opacity="0.45" stroke-width="2"/>
+    <line x1="35" y1="-28" x2="140" y2="-35" stroke="#8298ee" stroke-opacity="0.6" stroke-width="2"/>
+    <line x1="35" y1="-5" x2="140" y2="-12" stroke="#8298ee" stroke-opacity="0.45" stroke-width="2"/>
+  </g>
+</svg>
